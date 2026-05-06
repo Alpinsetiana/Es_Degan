@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Es Degan Segar - Nuansa Pantai</title>
+    <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;600;800&family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --green-dark: #126338;
+            --green-light: #6bbf47;
+            --wood-brown: #8b5a2b;
+            --wood-light: #e6b981;
+            --wa-color: #25D366;
+            --white: #ffffff;
+            --text-dark: #333333;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(to bottom, #87CEEB 0%, #e0f7fa 40%, #80deea 70%, #f4e8c1 100%);
+            color: var(--text-dark);
+            overflow-x: hidden;
+            min-height: 100vh;
+            position: relative;
+        }
+
+        h1, h2, h3 { font-family: 'Baloo 2', cursive; }
+
+        /* --- Efek Angin Sepoi-sepoi --- */
+        .cloud {
+            position: absolute; background: rgba(255, 255, 255, 0.6);
+            border-radius: 50px; filter: blur(2px); z-index: 0;
+            animation: drift linear infinite;
+        }
+        .cloud::before, .cloud::after { content: ''; position: absolute; background: rgba(255, 255, 255, 0.6); border-radius: 50%; }
+        .cloud1 { top: 10%; left: -20%; width: 100px; height: 30px; animation-duration: 25s; }
+        .cloud1::before { width: 50px; height: 50px; top: -25px; left: 15px; }
+        .cloud2 { top: 25%; left: -20%; width: 150px; height: 40px; animation-duration: 35s; animation-delay: 5s; }
+        .cloud2::before { width: 70px; height: 70px; top: -35px; left: 25px; }
+
+        @keyframes drift {
+            0% { transform: translateX(0); opacity: 0.8; }
+            50% { opacity: 1; }
+            100% { transform: translateX(120vw); opacity: 0.8; }
+        }
+
+        .palm-leaf { position: fixed; font-size: 150px; z-index: 0; opacity: 0.5; pointer-events: none; }
+        .leaf-left { top: -20px; left: -30px; transform-origin: top left; animation: sway 4s ease-in-out infinite alternate; }
+        .leaf-right { bottom: -30px; right: -30px; transform-origin: bottom right; animation: sway 5s ease-in-out infinite alternate; }
+
+        @keyframes sway { 0% { transform: rotate(-5deg); } 100% { transform: rotate(10deg); } }
+
+        /* --- Header --- */
+        .hero { text-align: center; padding: 60px 20px 20px; position: relative; }
+        .hero-title {
+            font-size: 4.5rem; color: var(--green-dark); text-transform: uppercase; letter-spacing: 2px;
+            text-shadow: -2px -2px 0 var(--white), 2px -2px 0 var(--white), -2px 2px 0 var(--white), 2px 2px 0 var(--white), 4px 4px 10px rgba(0,0,0,0.2);
+            animation: float 4s ease-in-out infinite; margin-bottom: 5px;
+        }
+        .hero-subtitle { font-size: 1.2rem; color: #006064; font-weight: 600; margin-bottom: 30px; }
+        @keyframes float { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-10px); } }
+
+        /* --- Menu Section --- */
+        .menu-container { max-width: 1000px; margin: 0 auto 80px; padding: 0 20px; position: relative; }
+        .menu-header {
+            text-align: center; font-size: 2.5rem; color: var(--white); background-color: var(--green-light);
+            padding: 10px 40px; border-radius: 30px; display: inline-block; margin: 0 auto 40px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1); position: relative; left: 50%; transform: translateX(-50%);
+        }
+
+        .menu-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 20px; }
+
+        /* Card Normal (Papan Kayu) */
+        .menu-card {
+            background: linear-gradient(145deg, var(--wood-light), #d1a570);
+            border: 4px solid var(--wood-brown); border-radius: 15px; padding: 25px 20px; text-align: center;
+            position: relative; transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.15); cursor: pointer; z-index: 2;
+            background-image: repeating-linear-gradient(45deg, rgba(255,255,255,0.05) 0px, rgba(255,255,255,0.05) 2px, transparent 2px, transparent 10px);
+        }
+
+        .menu-card:hover:not(.zoomed) { transform: translateY(-8px); box-shadow: 0 12px 25px rgba(0,0,0,0.2); }
+
+        .icon-drink { font-size: 4.5rem; margin-bottom: 10px; filter: drop-shadow(2px 4px 6px rgba(0,0,0,0.2)); transition: transform 0.3s ease; }
+        .menu-title { font-size: 1.3rem; color: var(--green-dark); font-weight: 800; line-height: 1.3; text-shadow: 1px 1px 0 var(--white); transition: color 0.3s; }
+        
+        .desc-wrapper { display: none; margin-top: 15px; }
+        .menu-desc { font-size: 0.95rem; color: #333; line-height: 1.4; }
+
+        /* --- Overlay Blur --- */
+        .overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.65); backdrop-filter: blur(5px);
+            z-index: 99; opacity: 0; pointer-events: none; transition: opacity 0.3s ease;
+        }
+        .overlay.active { opacity: 1; pointer-events: auto; }
+
+        /* --- KARTU SAAT DI-ZOOM (MENARIK & JELAS) --- */
+        @keyframes gradientMove {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .menu-card.zoomed {
+            transform: scale(1.15) !important;
+            z-index: 100 !important;
+            cursor: default;
+            /* Perubahan Background: Gradasi putih dan biru muda bergerak (seperti kilauan air) */
+            background: linear-gradient(45deg, #ffffff, #d8f1fc, #e6f9ff, #ffffff);
+            background-size: 300% 300%;
+            animation: gradientMove 5s ease infinite;
+            border-color: var(--white);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.5), 0 0 25px rgba(255, 255, 255, 0.6);
+        }
+
+        .menu-card.zoomed .icon-drink { transform: scale(1.1); margin-bottom: 15px; }
+        
+        .menu-card.zoomed .menu-title {
+            font-size: 1.6rem;
+            color: var(--green-dark);
+            text-shadow: 0 0 10px rgba(255, 255, 255, 0.8);
+        }
+
+        .menu-card.zoomed .desc-wrapper { 
+            display: block; 
+            animation: fadeIn 0.6s ease;
+            /* Latar belakang putih transparan (Glassmorphism) agar teks dijamin terbaca jelas */
+            background: rgba(255, 255, 255, 0.85);
+            padding: 12px;
+            border-radius: 12px;
+            box-shadow: inset 0 0 10px rgba(0,0,0,0.05);
+            border: 1px solid rgba(255,255,255,1);
+            margin-bottom: 15px;
+        }
+
+        .menu-card.zoomed .menu-desc {
+            font-weight: 600;
+            color: var(--green-dark);
+        }
+
+        /* Tombol WA */
+        .wa-btn {
+            display: inline-block; padding: 12px 20px; width: 100%;
+            background-color: var(--wa-color); color: var(--white); text-decoration: none;
+            border-radius: 25px; font-weight: bold; font-size: 1.05rem;
+            transition: background 0.3s, transform 0.2s;
+            box-shadow: 0 4px 10px rgba(37, 211, 102, 0.4);
+            position: relative; z-index: 101; margin-top: 5px;
+        }
+        .wa-btn:hover { background-color: #128C7E; transform: scale(1.05); }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* --- Footer --- */
+        footer { background-color: rgba(18, 99, 56, 0.9); color: var(--white); text-align: center; padding: 20px; position: relative; margin-top: auto; }
+
+        /* --- RESPONSIVE UNTUK HP --- */
+        @media (max-width: 600px) {
+            .hero-title { font-size: 3rem; }
+            .hero-subtitle { font-size: 1rem; }
+            /* Zoom di HP tidak boleh terlalu besar agar pinggirannya tidak terpotong layar */
+            .menu-card.zoomed { transform: scale(1.05) !important; }
+            .menu-grid { padding: 0 10px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="cloud cloud1"></div>
+    <div class="cloud cloud2"></div>
+    <div class="palm-leaf leaf-left">🌴</div>
+    <div class="palm-leaf leaf-right">🌴</div>
+
+    <div class="overlay" id="overlay"></div>
+
+    <header class="hero">
+        <h1 class="hero-title">Es Degan</h1>
+        <p class="hero-subtitle">Sensasi Segar Khas Pantai, Hilangkan Dahaga Seketika!</p>
+    </header>
+
+    <section class="menu-container">
+        <h2 class="menu-header">Sedia:</h2>
+        
+        <div class="menu-grid">
+            <div class="menu-card" data-nama="Es Kelapa Original">
+                <div class="icon-drink">🥥</div>
+                <h3 class="menu-title">Es Kelapa Original</h3>
+                <div class="desc-wrapper">
+                    <p class="menu-desc">Kesegaran murni air kelapa muda pilihan yang disajikan langsung dari batoknya.</p>
+                    <a href="https://wa.me/message/NQSPZXTNAZFJL1" class="wa-btn" target="_blank">💬 Pesan via WhatsApp</a>
+                </div>
+            </div>
+
+            <div class="menu-card" data-nama="Es Kelapa Gula Aren">
+                <div class="icon-drink">🥤</div>
+                <h3 class="menu-title">Es Kelapa Gula Aren</h3>
+                <div class="desc-wrapper">
+                    <p class="menu-desc">Perpaduan air kelapa murni dengan legitnya gula aren asli nusantara.</p>
+                    <a href="https://wa.me/message/NQSPZXTNAZFJL1" class="wa-btn" target="_blank">💬 Pesan via WhatsApp</a>
+                </div>
+            </div>
+
+            <div class="menu-card" data-nama="Es Kelapa Sirup Merah">
+                <div class="icon-drink">🍧</div>
+                <h3 class="menu-title">Es Kelapa Sirup Merah</h3>
+                <div class="desc-wrapper">
+                    <p class="menu-desc">Sensasi manis sirup merah legendaris yang bikin siang harimu makin ceria.</p>
+                    <a href="https://wa.me/message/NQSPZXTNAZFJL1" class="wa-btn" target="_blank">💬 Pesan via WhatsApp</a>
+                </div>
+            </div>
+
+            <div class="menu-card" data-nama="Es Kelapa Gula Putih">
+                <div class="icon-drink">🧊</div>
+                <h3 class="menu-title">Es Kelapa Gula Putih</h3>
+                <div class="desc-wrapper">
+                    <p class="menu-desc">Manis klasik gula putih yang membangkitkan kesegaran maksimal.</p>
+                    <a href="https://wa.me/message/NQSPZXTNAZFJL1" class="wa-btn" target="_blank">💬 Pesan via WhatsApp</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <p>&copy; 2026 Es Degan Segar. Dibuat dengan 100% Kelapa Asli.</p>
+    </footer>
+
+    <script>
+        // === GANTI NOMOR WA DI BAWAH INI ===
+        const nomorWhatsApp = "6281234567890"; 
+
+        const cards = document.querySelectorAll('.menu-card');
+        const overlay = document.getElementById('overlay');
+
+        function closeAllZoom() {
+            cards.forEach(c => c.classList.remove('zoomed'));
+            overlay.classList.remove('active');
+        }
+
+        cards.forEach(card => {
+            card.addEventListener('click', function(e) {
+                // Biarkan tautan WA berfungsi jika diklik
+                if (e.target.closest('.wa-btn')) return;
+
+                // Cek apakah kartu ini sudah di-zoom. Jika ya, klik lagi untuk menutupnya.
+                if (this.classList.contains('zoomed')) {
+                    closeAllZoom();
+                    return;
+                }
+
+                closeAllZoom();
+                
+                this.classList.add('zoomed');
+                overlay.classList.add('active');
+
+                const namaMenu = this.getAttribute('data-nama');
+                const pesan = `Halo, saya ingin memesan ${namaMenu}. Apakah masih tersedia?`;
+                const urlWA = `https://wa.me/${nomorWhatsApp}?text=${encodeURIComponent(pesan)}`;
+                
+                const btn = this.querySelector('.wa-btn');
+                if(btn) btn.href = urlWA;
+            });
+        });
+
+        overlay.addEventListener('click', closeAllZoom);
+    </script>
+</body>
+</html>
